@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriVerse AI - Digital Agricultural Platform</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .scan-line {
+      animation: scan 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes scan {
+      0%, 100% { transform: translateY(0%); }
+      50% { transform: translateY(180px); }
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- TOP APP BAR -->
+  <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 lg:px-8 py-3 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+        <i data-lucide="sprout" class="w-6 h-6 text-white"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-lg leading-tight tracking-tight text-white flex items-center gap-2">
+          AgriVerse <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold border border-emerald-500/30">AI PRO</span>
+        </h1>
+        <p class="text-xs text-slate-400">Intelligent Digital Farm Operating System</p>
+      </div>
+    </div>
+
+    <!-- Active Farm Status & Controls -->
+    <div class="flex items-center space-x-3">
+      <div class="hidden md:flex items-center space-x-2 text-xs bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-slate-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Telemetry: <strong>Live (Plot 4B)</strong></span>
+      </div>
+      <select id="lang-select" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+        <option>English</option>
+        <option>తెలుగు (Telugu)</option>
+        <option>हिन्दी (Hindi)</option>
+        <option>தமிழ் (Tamil)</option>
+      </select>
+      <button onclick="switchTab('copilot')" class="flex items-center space-x-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors shadow-md shadow-emerald-500/20">
+        <i data-lucide="bot" class="w-4 h-4"></i>
+        <span>AI Copilot</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="bg-slate-900 border-b border-slate-800 px-4 lg:px-8 overflow-x-auto custom-scrollbar">
+    <div class="flex space-x-2 py-2 text-xs font-medium whitespace-nowrap" id="tab-nav">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn active px-3.5 py-2 rounded-lg bg-emerald-500 text-white flex items-center gap-1.5 transition">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+      </button>
+      <button onclick="switchTab('crops')" id="nav-crops" class="tab-btn px-3.5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition">
+        <i data-lucide="wheat" class="w-4 h-4"></i> All Crops Info
+      </button>
+      <button onclick="switchTab('soil')" id="nav-soil" class="tab-btn px-3.5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition">
+        <i data-lucide="layers" class="w-4 h-4"></i> Soil Lab & NPK
+      </button>
+      <button onclick="switchTab('disease')" id="nav-disease" class="tab-btn px-3.5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition">
+        <i data-lucide="scan" class="w-4 h-4"></i> Disease Scanner
+      </button>
+      <button onclick="switchTab('weather')" id="nav-weather" class="tab-btn px-3.5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition">
+        <i data-lucide="cloud-sun" class="w-4 h-4"></i> Weather Radar
+      </button>
+      <button onclick="switchTab('irrigation')" id="nav-irrigation" class="tab-btn px-3.5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition">
+        <i data-lucide="droplet" class="w-4 h-4"></i> Smart Irrigation
+      </button>
+      <button onclick="switchTab('inputs')" id="nav-inputs" class="tab-btn px-3.5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition">
+        <i data-lucide="shopping-bag" class="w-4 h-4"></i> Seeds & Inputs
+      </button>
+      <button onclick="switchTab('livestock')" id="nav-livestock" class="tab-btn px-3.5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition">
+        <i data-lucide="beef" class="w-4 h-4"></i> Dairy & Fisheries
+      </button>
+      <button onclick="switchTab('mandi')" id="nav-mandi" class="tab-btn px-3.5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition">
+        <i data-lucide="trending-up" class="w-4 h-4"></i> Mandi Prices
+      </button>
+      <button onclick="switchTab('schemes')" id="nav-schemes" class="tab-btn px-3.5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition">
+        <i data-lucide="landmark" class="w-4 h-4"></i> Govt Schemes
+      </button>
+      <button onclick="switchTab('copilot')" id="nav-copilot" class="tab-btn px-3.5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition">
+        <i data-lucide="bot" class="w-4 h-4"></i> AI Assistant
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="flex-1 p-4 lg:p-8 max-w-7xl mx-auto w-full">
+
+    <!-- 1. DASHBOARD TAB -->
+    <section id="tab-dashboard-content" class="tab-content space-y-6">
+      <!-- Quick Alert Banner -->
+      <div class="bg-gradient-to-r from-emerald-950/70 to-slate-800 border border-emerald-500/30 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex items-center space-x-3.5">
+          <div class="p-3 bg-emerald-500/20 text-emerald-400 rounded-xl">
+            <i data-lucide="shield-alert" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="font-semibold text-sm text-emerald-300">Weather Alert: Rain expected in 18 hours (12mm)</h3>
+            <p class="text-xs text-slate-300 mt-0.5">Automated drip irrigation for Plot 2 (Chilli) has been paused to save power and water.</p>
+          </div>
+        </div>
+        <button onclick="switchTab('irrigation')" class="text-xs bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 px-3.5 py-2 rounded-lg transition font-medium whitespace-nowrap">
+          View Solenoid Status &rarr;
+        </button>
+      </div>
+
+      <!-- Live Telemetry KPI Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-semibold">SOIL MOISTURE</span>
+            <i data-lucide="droplets" class="w-4 h-4 text-sky-400"></i>
+          </div>
+          <div class="text-2xl font-bold text-white">42.8%</div>
+          <p class="text-xs text-emerald-400 mt-1 flex items-center gap-1 font-medium">
+            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Optimal for Paddy
+          </p>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-semibold">CANOPY TEMP</span>
+            <i data-lucide="thermometer" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <div class="text-2xl font-bold text-white">29.4°C</div>
+          <p class="text-xs text-slate-400 mt-1">Humidity: 68% RH</p>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-semibold">CROP HEALTH INDEX</span>
+            <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div class="text-2xl font-bold text-emerald-400">94 / 100</div>
+          <p class="text-xs text-slate-400 mt-1">NDVI Normalized: 0.81</p>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-semibold">ESTIMATED YIELD</span>
+            <i data-lucide="scale" class="w-4 h-4 text-purple-400"></i>
+          </div>
+          <div class="text-2xl font-bold text-white">+18.5%</div>
+          <p class="text-xs text-emerald-400 mt-1 font-medium">vs. Regional Baseline</p>
+        </div>
+      </div>
+
+      <!-- Active Monitored Plots -->
+      <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-bold text-base text-white flex items-center gap-2">
+            <i data-lucide="map-pin" class="w-5 h-5 text-emerald-400"></i> Monitored Plots (3 Active)
+          </h2>
+          <span class="text-xs text-slate-400">IoT Nodes Connected: 12/12</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Plot 1 -->
+          <div class="bg-slate-900/80 rounded-xl overflow-hidden border border-slate-700/70">
+            <img src="https://images.unsplash.com/photo-1530507629858-e4977d30e9e0?w=600&auto=format&fit=crop&q=80" alt="Paddy Field" class="h-36 w-full object-cover">
+            <div class="p-3.5 space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-sm text-white">Plot 1: BPT 5204 (Paddy)</span>
+                <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-semibold">TILLERING</span>
+              </div>
+              <div class="text-xs text-slate-300 space-y-1">
+                <div class="flex justify-between"><span>Area:</span> <span class="font-medium text-white">4.2 Acres</span></div>
+                <div class="flex justify-between"><span>Soil Moisture:</span> <span class="font-medium text-emerald-400">46% (Good)</span></div>
+                <div class="flex justify-between"><span>Next Irrigation:</span> <span class="font-medium text-slate-300">Tomorrow, 06:00 AM</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Plot 2 -->
+          <div class="bg-slate-900/80 rounded-xl overflow-hidden border border-slate-700/70">
+            <img src="https://images.unsplash.com/photo-1592417817098-8f3d6910985b?w=600&auto=format&fit=crop&q=80" alt="Chilli Field" class="h-36 w-full object-cover">
+            <div class="p-3.5 space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-sm text-white">Plot 2: Teja Chilli</span>
+                <span class="text-[10px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded font-semibold">FLOWERING</span>
+              </div>
+              <div class="text-xs text-slate-300 space-y-1">
+                <div class="flex justify-between"><span>Area:</span> <span class="font-medium text-white">2.5 Acres</span></div>
+                <div class="flex justify-between"><span>Soil Moisture:</span> <span class="font-medium text-amber-400">32% (Low)</span></div>
+                <div class="flex justify-between"><span>Drip Status:</span> <span class="font-medium text-amber-300">Scheduled 4:00 PM</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Plot 3 -->
+          <div class="bg-slate-900/80 rounded-xl overflow-hidden border border-slate-700/70">
+            <img src="https://images.unsplash.com/photo-1586771107445-d3ca888129ff?w=600&auto=format&fit=crop&q=80" alt="Cotton Crop" class="h-36 w-full object-cover">
+            <div class="p-3.5 space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-sm text-white">Plot 3: Bt Cotton</span>
+                <span class="text-[10px] bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded font-semibold">BOLL DEV</span>
+              </div>
+              <div class="text-xs text-slate-300 space-y-1">
+                <div class="flex justify-between"><span>Area:</span> <span class="font-medium text-white">3.8 Acres</span></div>
+                <div class="flex justify-between"><span>Soil Moisture:</span> <span class="font-medium text-emerald-400">38% (Normal)</span></div>
+                <div class="flex justify-between"><span>Pest Risk:</span> <span class="font-medium text-emerald-300">Low (Scanned today)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ALL CROPS INFORMATION TAB -->
+    <section id="tab-crops-content" class="tab-content hidden space-y-6">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white">Crop Agronomic Knowledge Base</h2>
+          <p class="text-xs text-slate-400">Standardized lifecycle, nutrient, and water budget protocols for major Indian crops.</p>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" placeholder="Search crops..." class="bg-slate-800 border border-slate-700 text-xs px-3 py-2 rounded-lg text-white focus:outline-none focus:border-emerald-500">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1530507629858-e4977d30e9e0?w=600&auto=format&fit=crop&q=80" class="h-40 w-full object-cover">
+          <div class="p-4 space-y-3">
+            <div class="flex justify-between items-center">
+              <h3 class="font-bold text-base text-white">Paddy (Rice / వరి)</h3>
+              <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-medium">Kharif / Rabi</span>
+            </div>
+            <p class="text-xs text-slate-300">Duration: 120-145 Days. Optimum temperature 22°C-32°C. Requires standing water during vegetative tillering.</p>
+            <div class="text-xs border-t border-slate-700 pt-2 space-y-1 text-slate-300">
+              <div class="flex justify-between"><span>Ideal Soil pH:</span> <strong class="text-white">5.5 – 6.5</strong></div>
+              <div class="flex justify-between"><span>Water Requirement:</span> <strong class="text-white">1100 - 1250 mm</strong></div>
+              <div class="flex justify-between"><span>Avg Yield:</span> <strong class="text-emerald-400">24-28 Quintals/Acre</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1592417817098-8f3d6910985b?w=600&auto=format&fit=crop&q=80" class="h-40 w-full object-cover">
+          <div class="p-4 space-y-3">
+            <div class="flex justify-between items-center">
+              <h3 class="font-bold text-base text-white">Red Chilli (మిరప)</h3>
+              <span class="text-xs bg-red-500/20 text-red-400 px-2 py-0.5 rounded font-medium">Commercial Cash</span>
+            </div>
+            <p class="text-xs text-slate-300">Deep, well-drained loamy soil with rich organic content. High sensitivity to waterlogging and thrips.</p>
+            <div class="text-xs border-t border-slate-700 pt-2 space-y-1 text-slate-300">
+              <div class="flex justify-between"><span>Ideal Soil pH:</span> <strong class="text-white">6.5 – 7.5</strong></div>
+              <div class="flex justify-between"><span>Water Requirement:</span> <strong class="text-white">600 - 700 mm (Drip)</strong></div>
+              <div class="flex justify-between"><span>Avg Yield:</span> <strong class="text-emerald-400">18-22 Quintals Dry/Acre</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1586771107445-d3ca888129ff?w=600&auto=format&fit=crop&q=80" class="h-40 w-full object-cover">
+          <div class="p-4 space-y-3">
+            <div class="flex justify-between items-center">
+              <h3 class="font-bold text-base text-white">Bt Cotton (ప్రత్తి)</h3>
+              <span class="text-xs bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded font-medium">Black Cotton Soil</span>
+            </div>
+            <p class="text-xs text-slate-300">Requires deep black clay or alluvial soil. Peak water requirement during flowering and boll opening.</p>
+            <div class="text-xs border-t border-slate-700 pt-2 space-y-1 text-slate-300">
+              <div class="flex justify-between"><span>Ideal Soil pH:</span> <strong class="text-white">6.0 – 8.0</strong></div>
+              <div class="flex justify-between"><span>Water Requirement:</span> <strong class="text-white">700 - 800 mm</strong></div>
+              <div class="flex justify-between"><span>Avg Yield:</span> <strong class="text-emerald-400">12-16 Quintals/Acre</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SOIL ANALYSIS & LAB TAB -->
+    <section id="tab-soil-content" class="tab-content hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Interactive N-P-K Balancer -->
+        <div class="lg:col-span-2 bg-slate-800/80 border border-slate-700 rounded-2xl p-6 space-y-6">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="flask-conical" class="w-5 h-5 text-emerald-400"></i> Interactive Soil N-P-K & pH Calculator
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">Adjust your lab soil sample values below to calculate customized fertilizer dosage and soil conditioning.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Nitrogen (N) -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs font-semibold">
+                <span class="text-slate-300">Nitrogen (N)</span>
+                <span id="n-val-display" class="text-emerald-400">180 kg/ha (Low)</span>
+              </div>
+              <input type="range" id="n-slider" min="50" max="400" value="180" oninput="updateSoilMath()" class="w-full accent-emerald-500">
+              <div class="flex justify-between text-[10px] text-slate-400"><span>50 (Deficient)</span><span>280 (Target)</span><span>400 (Excess)</span></div>
+            </div>
+
+            <!-- Phosphorus (P) -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs font-semibold">
+                <span class="text-slate-300">Phosphorus (P₂O₅)</span>
+                <span id="p-val-display" class="text-amber-400">22 kg/ha (Medium)</span>
+              </div>
+              <input type="range" id="p-slider" min="5" max="80" value="22" oninput="updateSoilMath()" class="w-full accent-emerald-500">
+              <div class="flex justify-between text-[10px] text-slate-400"><span>5 (Low)</span><span>40 (Target)</span><span>80 (High)</span></div>
+            </div>
+
+            <!-- Potassium (K) -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs font-semibold">
+                <span class="text-slate-300">Potassium (K₂O)</span>
+                <span id="k-val-display" class="text-emerald-400">210 kg/ha (Optimal)</span>
+              </div>
+              <input type="range" id="k-slider" min="50" max="450" value="210" oninput="updateSoilMath()" class="w-full accent-emerald-500">
+              <div class="flex justify-between text-[10px] text-slate-400"><span>50 (Low)</span><span>250 (Target)</span><span>450 (High)</span></div>
+            </div>
+
+            <!-- Soil pH -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs font-semibold">
+                <span class="text-slate-300">Soil pH Level</span>
+                <span id="ph-val-display" class="text-sky-400">6.8 (Neutral)</span>
+              </div>
+              <input type="range" id="ph-slider" min="4.0" max="9.5" step="0.1" value="6.8" oninput="updateSoilMath()" class="w-full accent-emerald-500">
+              <div class="flex justify-between text-[10px] text-slate-400"><span>4.0 (Acidic)</span><span>7.0 (Neutral)</span><span>9.5 (Alkaline)</span></div>
+            </div>
+          </div>
+
+          <!-- Calculated Prescription Output -->
+          <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-4 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">AgriVerse Prescribed Amendment (Per Acre)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                <span class="text-slate-400 block text-[11px]">Recommended Urea:</span>
+                <span id="urea-rec" class="text-base font-bold text-white">45 kg / Acre</span>
+              </div>
+              <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                <span class="text-slate-400 block text-[11px]">Recommended DAP:</span>
+                <span id="dap-rec" class="text-base font-bold text-white">35 kg / Acre</span>
+              </div>
+              <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                <span class="text-slate-400 block text-[11px]">Soil Conditioner:</span>
+                <span id="cond-rec" class="text-base font-bold text-emerald-400">Gypsum 200kg (Not needed)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Soil Testing Lab Context -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl overflow-hidden flex flex-col justify-between">
+          <img src="https://images.unsplash.com/photo-1585314062340-f1a5a7c9328d?w=600&auto=format&fit=crop&q=80" alt="Soil Science Lab" class="h-44 w-full object-cover">
+          <div class="p-5 space-y-3 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-white text-sm">Laboratory Digital Twin</h3>
+              <p class="text-xs text-slate-300 mt-1">Sync your government Soil Health Card (SHC) or upload mobile spectrophotometer readings to auto-calibrate soil inputs.</p>
+            </div>
+            <button class="w-full bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold py-2.5 rounded-lg border border-slate-600 transition">
+              Upload Soil Card PDF / Image
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CROP DISEASE SCANNER TAB -->
+    <section id="tab-disease-content" class="tab-content hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Visual AI Scanner Simulator -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 space-y-4">
+          <div class="flex justify-between items-center">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="scan-line" class="w-5 h-5 text-emerald-400"></i> Computer Vision Leaf Pathology Scanner
+            </h2>
+            <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-mono">MobileNetV3 Model</span>
+          </div>
+
+          <!-- Leaf Preview Box with Laser Scanner -->
+          <div class="relative w-full h-64 bg-slate-900 rounded-xl overflow-hidden border border-slate-700 flex items-center justify-center">
+            <img id="scanner-img" src="https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=600&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+            <!-- Animated Scan Overlay -->
+            <div id="scanner-laser" class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_15px_#10b981] scan-line"></div>
+            <!-- Bounding Box Annotation -->
+            <div class="absolute inset-12 border-2 border-dashed border-emerald-400/80 rounded-lg pointer-events-none flex items-start justify-end p-2">
+              <span class="bg-emerald-500 text-black text-[10px] font-bold px-1.5 py-0.5 rounded shadow">Pest/Fungal Region (98%)</span>
+            </div>
+          </div>
+
+          <!-- Select Sample Leaf for Testing -->
+          <div class="flex items-center space-x-2 pt-1">
+            <span class="text-xs text-slate-400">Try Sample:</span>
+            <button onclick="loadSample('early_blight')" class="text-xs bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded text-white font-medium">Early Blight</button>
+            <button onclick="loadSample('rice_blast')" class="text-xs bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded text-white font-medium">Rice Blast</button>
+            <button onclick="loadSample('leaf_curl')" class="text-xs bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded text-white font-medium">Chilli Leaf Curl</button>
+          </div>
+        </div>
+
+        <!-- AI Diagnostic Results -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 space-y-4">
+          <div class="border-b border-slate-700 pb-3">
+            <div class="flex items-center justify-between">
+              <h3 id="disease-name" class="text-lg font-bold text-red-400">Early Blight (Alternaria solani)</h3>
+              <span id="disease-confidence" class="text-xs font-bold bg-red-500/20 text-red-400 px-2.5 py-1 rounded-full border border-red-500/30">97.8% Confidence</span>
+            </div>
+            <p id="disease-crop" class="text-xs text-slate-400 mt-1">Affected Crop: Solanaceae family (Tomato / Potato)</p>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Dual Treatment Protocol</h4>
+            
+            <!-- Chemical Action -->
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3.5 space-y-1.5">
+              <div class="flex items-center space-x-2 text-sky-400 text-xs font-bold">
+                <i data-lucide="spray-can" class="w-4 h-4"></i>
+                <span>Chemical Intervention</span>
+              </div>
+              <p id="chem-treatment" class="text-xs text-slate-300">Foliar spray with Mancozeb 75% WP @ 2.5g/L or Azoxystrobin 23% SC @ 1ml/L water during clear morning hours.</p>
+            </div>
+
+            <!-- Organic Action -->
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3.5 space-y-1.5">
+              <div class="flex items-center space-x-2 text-emerald-400 text-xs font-bold">
+                <i data-lucide="leaf" class="w-4 h-4"></i>
+                <span>Organic & Preventive Control</span>
+              </div>
+              <p id="org-treatment" class="text-xs text-slate-300">Spray Neem Seed Kernel Extract (NSKE 5%) or Trichoderma viride culture. Remove lower affected foliage and sanitize tools.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. WEATHER FORECAST & RADAR TAB -->
+    <section id="tab-weather-content" class="tab-content hidden space-y-6">
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="cloud-rain" class="w-5 h-5 text-sky-400"></i> Microclimate 7-Day Precision Forecast
+            </h2>
+            <p class="text-xs text-slate-400">Station Coordinates: 16.23°N, 80.55°E (Guntur AgriZone)</p>
+          </div>
+          <span class="text-xs bg-sky-500/20 text-sky-300 px-3 py-1 rounded-full border border-sky-500/30">Radar Updated 4 mins ago</span>
+        </div>
+
+        <!-- 7 Day Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-center">
+          <div class="bg-slate-900/90 border border-slate-700 p-3 rounded-xl space-y-2">
+            <span class="text-xs font-semibold text-slate-300">Today</span>
+            <i data-lucide="sun" class="w-6 h-6 text-amber-400 mx-auto"></i>
+            <div class="text-sm font-bold text-white">33°C / 24°C</div>
+            <div class="text-[10px] text-emerald-400">Good for Spraying</div>
+          </div>
+          <div class="bg-slate-900/90 border border-emerald-500/50 p-3 rounded-xl space-y-2 bg-emerald-950/20">
+            <span class="text-xs font-semibold text-emerald-300">Tomorrow</span>
+            <i data-lucide="cloud-rain" class="w-6 h-6 text-sky-400 mx-auto"></i>
+            <div class="text-sm font-bold text-white">29°C / 22°C</div>
+            <div class="text-[10px] text-red-400 font-semibold">12mm Rain (No spray)</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700 p-3 rounded-xl space-y-2">
+            <span class="text-xs font-semibold text-slate-300">Wed</span>
+            <i data-lucide="cloud" class="w-6 h-6 text-slate-400 mx-auto"></i>
+            <div class="text-sm font-bold text-white">31°C / 23°C</div>
+            <div class="text-[10px] text-slate-400">Partly Cloudy</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700 p-3 rounded-xl space-y-2">
+            <span class="text-xs font-semibold text-slate-300">Thu</span>
+            <i data-lucide="sun" class="w-6 h-6 text-amber-400 mx-auto"></i>
+            <div class="text-sm font-bold text-white">34°C / 24°C</div>
+            <div class="text-[10px] text-emerald-400">Normal Drip</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700 p-3 rounded-xl space-y-2">
+            <span class="text-xs font-semibold text-slate-300">Fri</span>
+            <i data-lucide="sun" class="w-6 h-6 text-amber-400 mx-auto"></i>
+            <div class="text-sm font-bold text-white">35°C / 25°C</div>
+            <div class="text-[10px] text-amber-400">High Evaporation</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700 p-3 rounded-xl space-y-2">
+            <span class="text-xs font-semibold text-slate-300">Sat</span>
+            <i data-lucide="wind" class="w-6 h-6 text-cyan-400 mx-auto"></i>
+            <div class="text-sm font-bold text-white">32°C / 23°C</div>
+            <div class="text-[10px] text-slate-400">Gusts to 28 km/h</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700 p-3 rounded-xl space-y-2">
+            <span class="text-xs font-semibold text-slate-300">Sun</span>
+            <i data-lucide="sun" class="w-6 h-6 text-amber-400 mx-auto"></i>
+            <div class="text-sm font-bold text-white">33°C / 24°C</div>
+            <div class="text-[10px] text-emerald-400">Normal</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SMART IRRIGATION TAB -->
+    <section id="tab-irrigation-content" class="tab-content hidden space-y-6">
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-6 space-y-6">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="droplet" class="w-5 h-5 text-sky-400"></i> Precision IoT Solenoid Valve Controllers
+            </h2>
+            <p class="text-xs text-slate-400">Weather-linked automated drip scheduling saves up to 40% groundwater.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Valve 1 -->
+          <div class="bg-slate-900 border border-slate-700 p-4 rounded-xl space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-sm text-white">Zone 1: Paddy Basin</span>
+              <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-mono font-semibold">VALVE OPEN</span>
+            </div>
+            <div class="text-xs text-slate-300 space-y-1">
+              <div class="flex justify-between"><span>Current Flow:</span> <strong class="text-white">120 L/min</strong></div>
+              <div class="flex justify-between"><span>Session Run Time:</span> <strong class="text-emerald-400">22 mins remaining</strong></div>
+            </div>
+            <button onclick="toggleValve(this)" class="w-full bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/30 py-2 rounded-lg text-xs font-semibold transition">
+              Close Valve Manually
+            </button>
+          </div>
+
+          <!-- Valve 2 -->
+          <div class="bg-slate-900 border border-slate-700 p-4 rounded-xl space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-sm text-white">Zone 2: Chilli Drip Line</span>
+              <span class="text-[10px] bg-slate-700 text-slate-400 px-2 py-0.5 rounded font-mono font-semibold">PAUSED (RAIN)</span>
+            </div>
+            <div class="text-xs text-slate-300 space-y-1">
+              <div class="flex justify-between"><span>Moisture Sensor:</span> <strong class="text-emerald-400">32% VWC</strong></div>
+              <div class="flex justify-between"><span>Auto-Resume:</span> <strong class="text-slate-300">After Rain Event</strong></div>
+            </div>
+            <button onclick="toggleValve(this)" class="w-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 py-2 rounded-lg text-xs font-semibold transition">
+              Override & Start Drip
+            </button>
+          </div>
+
+          <!-- Valve 3 -->
+          <div class="bg-slate-900 border border-slate-700 p-4 rounded-xl space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-sm text-white">Zone 3: Cotton Sprinkler</span>
+              <span class="text-[10px] bg-slate-700 text-slate-400 px-2 py-0.5 rounded font-mono font-semibold">STANDBY</span>
+            </div>
+            <div class="text-xs text-slate-300 space-y-1">
+              <div class="flex justify-between"><span>Target Run Time:</span> <strong class="text-white">45 mins @ 05:00 AM</strong></div>
+              <div class="flex justify-between"><span>Est. Water Saving:</span> <strong class="text-emerald-400">3,400 Litres</strong></div>
+            </div>
+            <button onclick="toggleValve(this)" class="w-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 py-2 rounded-lg text-xs font-semibold transition">
+              Start Sprinkler Cycle
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SEEDS, FERTILIZERS & MACHINERY TAB -->
+    <section id="tab-inputs-content" class="tab-content hidden space-y-6">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-lg font-bold text-white">Agri-Inputs & Custom Hiring Center</h2>
+          <p class="text-xs text-slate-400">Certified foundation seeds, bio-fertilizers, and farm machinery rentals nearby.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Seed Card -->
+        <div class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden p-4 space-y-3">
+          <div class="flex justify-between">
+            <span class="text-xs font-bold text-emerald-400 uppercase">Certified Seed</span>
+            <span class="text-xs font-bold text-white">₹1,150 / 25kg</span>
+          </div>
+          <h3 class="font-bold text-white text-sm">BPT-5204 (Samba Mahsuri)</h3>
+          <p class="text-xs text-slate-400">High-yield, medium slender grain with blast tolerance. 98% germination guarantee.</p>
+          <button class="w-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold py-2 rounded-lg transition">Order Now</button>
+        </div>
+
+        <!-- Fertilizer Card -->
+        <div class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden p-4 space-y-3">
+          <div class="flex justify-between">
+            <span class="text-xs font-bold text-emerald-400 uppercase">Bio-Nutrient</span>
+            <span class="text-xs font-bold text-white">₹420 / 1L</span>
+          </div>
+          <h3 class="font-bold text-white text-sm">Nano Urea + Zinc Liquid</h3>
+          <p class="text-xs text-slate-400">IFFCO certified foliar spray. Replaces 1 traditional urea bag with zero soil toxicity.</p>
+          <button class="w-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold py-2 rounded-lg transition">Order Now</button>
+        </div>
+
+        <!-- Drone Hire -->
+        <div class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden p-4 space-y-3">
+          <div class="flex justify-between">
+            <span class="text-xs font-bold text-sky-400 uppercase">Equipment Rental</span>
+            <span class="text-xs font-bold text-white">₹450 / Acre</span>
+          </div>
+          <h3 class="font-bold text-white text-sm">AgriSpray Drone Service (16L)</h3>
+          <p class="text-xs text-slate-400">Autonomous spraying covering 1 acre in 7 minutes. Certified pilot included.</p>
+          <button class="w-full bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold py-2 rounded-lg transition">Book Slot</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. DAIRY, LIVESTOCK & FISHERIES TAB -->
+    <section id="tab-livestock-content" class="tab-content hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Dairy -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 space-y-4">
+          <div class="flex justify-between items-center">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="beef" class="w-5 h-5 text-amber-400"></i> Murrah Dairy Herd Telemetry
+            </h2>
+            <span class="text-xs bg-slate-700 px-2 py-0.5 rounded text-slate-300">8 Cattle Registered</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between bg-slate-900 p-3 rounded-lg border border-slate-700">
+              <div>
+                <p class="font-bold text-white">Tag #AP-408 (Lakshmi)</p>
+                <p class="text-slate-400">Lactation Stage 2 • Daily Yield: 14.2 L</p>
+              </div>
+              <span class="text-emerald-400 font-semibold">Healthy</span>
+            </div>
+            <div class="flex justify-between bg-slate-900 p-3 rounded-lg border border-slate-700">
+              <div>
+                <p class="font-bold text-white">Tag #AP-412 (Ganga)</p>
+                <p class="text-slate-400">FMD Vaccine Due in 3 Days</p>
+              </div>
+              <span class="text-amber-400 font-semibold">Vaccine Alert</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fisheries -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 space-y-4">
+          <div class="flex justify-between items-center">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="waves" class="w-5 h-5 text-sky-400"></i> Aquaculture Pond Sensor Array
+            </h2>
+            <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded">Vannamei Shrimp Pond</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-slate-900 p-3 rounded-lg border border-slate-700">
+              <span class="text-slate-400 block">Dissolved Oxygen (DO):</span>
+              <span class="text-base font-bold text-emerald-400">6.4 mg/L (Safe)</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-lg border border-slate-700">
+              <span class="text-slate-400 block">Pond Salinity:</span>
+              <span class="text-base font-bold text-white">14.5 PPT</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-lg border border-slate-700">
+              <span class="text-slate-400 block">Water Temp:</span>
+              <span class="text-base font-bold text-white">28.2 °C</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-lg border border-slate-700">
+              <span class="text-slate-400 block">Aerator Status:</span>
+              <span class="text-base font-bold text-emerald-400">Running (Auto)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. MANDI PRICES & SELLING TAB -->
+    <section id="tab-mandi-content" class="tab-content hidden space-y-6">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="badge-dollar-sign" class="w-5 h-5 text-emerald-400"></i> Live APMC Mandi Rates & Direct Selling
+          </h2>
+          <p class="text-xs text-slate-400">Real-time daily arrivals and modal wholesale prices across Andhra Pradesh & Telangana.</p>
+        </div>
+        <button onclick="alert('Feature opened: Create direct sell listing for verified wholesale millers.')" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-lg transition shadow-md">
+          + List Produce for Direct Sale
+        </button>
+      </div>
+
+      <div class="bg-slate-800 border border-slate-700 rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-900 text-slate-400 border-b border-slate-700 uppercase font-semibold">
+              <tr>
+                <th class="px-4 py-3">Crop / Variety</th>
+                <th class="px-4 py-3">Mandi Market</th>
+                <th class="px-4 py-3">Min Price</th>
+                <th class="px-4 py-3">Modal Price</th>
+                <th class="px-4 py-3">Max Price</th>
+                <th class="px-4 py-3">Trend</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-700">
+              <tr class="hover:bg-slate-750">
+                <td class="px-4 py-3 font-bold text-white">Red Chilli (Teja / Dry)</td>
+                <td class="px-4 py-3">Guntur Yard</td>
+                <td class="px-4 py-3">₹17,200</td>
+                <td class="px-4 py-3 font-bold text-emerald-400">₹19,800 / Q</td>
+                <td class="px-4 py-3">₹21,500</td>
+                <td class="px-4 py-3 text-emerald-400 font-semibold">+4.2% ▲</td>
+              </tr>
+              <tr class="hover:bg-slate-750">
+                <td class="px-4 py-3 font-bold text-white">Paddy (Common / Sona Masoori)</td>
+                <td class="px-4 py-3">Tenali Yard</td>
+                <td class="px-4 py-3">₹2,180</td>
+                <td class="px-4 py-3 font-bold text-white">₹2,320 / Q</td>
+                <td class="px-4 py-3">₹2,410</td>
+                <td class="px-4 py-3 text-slate-400">Stable ▬</td>
+              </tr>
+              <tr class="hover:bg-slate-750">
+                <td class="px-4 py-3 font-bold text-white">Cotton (Medium Staple)</td>
+                <td class="px-4 py-3">Warangal Yard</td>
+                <td class="px-4 py-3">₹6,800</td>
+                <td class="px-4 py-3 font-bold text-emerald-400">₹7,450 / Q</td>
+                <td class="px-4 py-3">₹7,800</td>
+                <td class="px-4 py-3 text-emerald-400 font-semibold">+1.8% ▲</td>
+              </tr>
+              <tr class="hover:bg-slate-750">
+                <td class="px-4 py-3 font-bold text-white">Yellow Maize</td>
+                <td class="px-4 py-3">Khammam Yard</td>
+                <td class="px-4 py-3">₹1,950</td>
+                <td class="px-4 py-3 font-bold text-white">₹2,090 / Q</td>
+                <td class="px-4 py-3">₹2,180</td>
+                <td class="px-4 py-3 text-rose-400 font-semibold">-0.8% ▼</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. GOVERNMENT SCHEMES TAB -->
+    <section id="tab-schemes-content" class="tab-content hidden space-y-6">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-lg font-bold text-white">Government Welfare & Subsidies Navigator</h2>
+          <p class="text-xs text-slate-400">Direct benefit checks and digital eligibility verification.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="font-bold text-white text-sm">PM-KISAN (Samman Nidhi)</h3>
+            <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-semibold">Active Scheme</span>
+          </div>
+          <p class="text-xs text-slate-300">Income support of ₹6,000 per year in three equal installments directly into Aadhaar-seeded bank accounts.</p>
+          <div class="text-xs text-slate-400">Next Installment Period: March - April</div>
+          <button class="w-full bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold py-2 rounded-lg transition border border-slate-600">
+            Verify Aadhaar / e-KYC Status &rarr;
+          </button>
+        </div>
+
+        <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="font-bold text-white text-sm">Andhra Pradesh Micro-Irrigation (APMIP)</h3>
+            <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-semibold">Up to 90% Subsidy</span>
+          </div>
+          <p class="text-xs text-slate-300">Subsidy on drip and sprinkler systems for small and marginal farmers with land up to 5 acres.</p>
+          <div class="text-xs text-slate-400">Required: Pattadar Passbook & Aadhaar Card</div>
+          <button class="w-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold py-2 rounded-lg transition">
+            Apply Through Rythu Bharosa Kendra
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. AI COPILOT TAB -->
+    <section id="tab-copilot-content" class="tab-content hidden space-y-4">
+      <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 flex flex-col h-[600px]">
+        <!-- Header -->
+        <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+          <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
+              <i data-lucide="bot" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-sm text-white">AgriVerse AI Agronomist Copilot</h3>
+              <p class="text-[11px] text-emerald-400">Online • Telugu & English Bilingual Mode</p>
+            </div>
+          </div>
+          <span class="text-xs bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg">Voice Enabled</span>
+        </div>
+
+        <!-- Chat Stream -->
+        <div id="chat-stream" class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-3">
+          <div class="flex items-start space-x-2">
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">AI</div>
+            <div class="bg-slate-900 border border-slate-700/80 rounded-2xl rounded-tl-none p-3 max-w-lg text-xs text-slate-200">
+              నమస్కారం! నేను మీ AgriVerse AI వ్యవసాయ సహాయకుడిని. మీ పంట సంరక్షణ, ఎరువుల మోతాదు, తెగుళ్ల నివారణ లేదా మార్కెట్ ధరల గురించి నన్ను ఏదైనా అడగవచ్చు! How can I assist your farm today?
+            </div>
+          </div>
+        </div>
+
+        <!-- Prompt Pills -->
+        <div class="flex flex-wrap gap-1.5 py-2">
+          <button onclick="askPrompt('When should I spray for Chilli thrips?')" class="text-[11px] bg-slate-700/70 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-full border border-slate-600 transition">
+            When to spray for Chilli thrips?
+          </button>
+          <button onclick="askPrompt('Calculate fertilizer dosage for 3 acres Paddy')" class="text-[11px] bg-slate-700/70 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-full border border-slate-600 transition">
+            Fertilizer for 3 acres Paddy
+          </button>
+          <button onclick="askPrompt('How to apply for APMIP drip irrigation subsidy?')" class="text-[11px] bg-slate-700/70 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-full border border-slate-600 transition">
+            APMIP Subsidy eligibility?
+          </button>
+        </div>
+
+        <!-- Input Box -->
+        <div class="flex items-center space-x-2 border-t border-slate-700 pt-3">
+          <input type="text" id="copilot-input" placeholder="Type your farming question in Telugu or English..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+          <button onclick="sendChatMessage()" class="bg-emerald-500 hover:bg-emerald-600 text-white p-2.5 rounded-xl transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Tab Navigation Switcher
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-emerald-500', 'text-white');
+        btn.classList.add('text-slate-400');
+      });
+
+      const activeSection = document.getElementById(`tab-${tabId}-content`);
+      const activeNavBtn = document.getElementById(`nav-${tabId}`);
+      if (activeSection) activeSection.classList.remove('hidden');
+      if (activeNavBtn) {
+        activeNavBtn.classList.remove('text-slate-400');
+        activeNavBtn.classList.add('bg-emerald-500', 'text-white');
+      }
+    }
+
+    // Dynamic Soil Lab Logic
+    function updateSoilMath() {
+      const n = document.getElementById('n-slider').value;
+      const p = document.getElementById('p-slider').value;
+      const k = document.getElementById('k-slider').value;
+      const ph = parseFloat(document.getElementById('ph-slider').value).toFixed(1);
+
+      document.getElementById('n-val-display').innerText = `${n} kg/ha (${n < 200 ? 'Low' : n > 320 ? 'Excess' : 'Medium'})`;
+      document.getElementById('p-val-display').innerText = `${p} kg/ha (${p < 20 ? 'Low' : p > 50 ? 'Excess' : 'Optimal'})`;
+      document.getElementById('k-val-display').innerText = `${k} kg/ha (${k < 150 ? 'Low' : k > 300 ? 'Excess' : 'Optimal'})`;
+      document.getElementById('ph-val-display').innerText = `${ph} (${ph < 6.0 ? 'Acidic' : ph > 7.8 ? 'Alkaline' : 'Neutral'})`;
+
+      // Recalculate Urea & DAP recommendations
+      const ureaBags = Math.max(15, Math.round((280 - n) * 0.45));
+      const dapBags = Math.max(10, Math.round((45 - p) * 1.1));
+      document.getElementById('urea-rec').innerText = `${ureaBags} kg / Acre`;
+      document.getElementById('dap-rec').innerText = `${dapBags} kg / Acre`;
+
+      let cond = "Soil pH Balanced (No amendment)";
+      if (ph < 6.0) cond = `Lime (CaCO3) ${Math.round((6.5 - ph) * 400)} kg/Acre`;
+      if (ph > 7.8) cond = `Gypsum ${Math.round((ph - 7.2) * 500)} kg/Acre`;
+      document.getElementById('cond-rec').innerText = cond;
+    }
+
+    // Leaf Disease Simulator Samples
+    const samples = {
+      early_blight: {
+        name: "Early Blight (Alternaria solani)",
+        crop: "Affected Crop: Solanaceae (Tomato / Potato / Chilli)",
+        conf: "97.8% Confidence",
+        chem: "Foliar spray with Mancozeb 75% WP @ 2.5g/L or Azoxystrobin 23% SC @ 1ml/L water.",
+        org: "Spray Neem Seed Kernel Extract (NSKE 5%) or Trichoderma viride culture.",
+        img: "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=600&auto=format&fit=crop&q=80"
+      },
+      rice_blast: {
+        name: "Rice Blast (Magnaporthe oryzae)",
+        crop: "Affected Crop: Paddy / Rice",
+        conf: "95.4% Confidence",
+        chem: "Spray Tricyclazole 75% WP @ 0.6g/L or Isoprothiolane 40% EC @ 1.5ml/L water.",
+        org: "Avoid excess Nitrogen fertilization. Apply Pseudomonas fluorescens powder @ 10g/L.",
+        img: "https://images.unsplash.com/photo-1530507629858-e4977d30e9e0?w=600&auto=format&fit=crop&q=80"
+      },
+      leaf_curl: {
+        name: "Chilli Leaf Curl Virus (Begomovirus)",
+        crop: "Affected Crop: Guntur Chilli",
+        conf: "98.9% Confidence",
+        chem: "Control vector whiteflies with Diafenthiuron 50% WP @ 1.25g/L or Acetamiprid 20% SP @ 0.2g/L.",
+        org: "Install yellow & blue sticky traps (20 per acre) and spray 10,000 PPM Neem Oil.",
+        img: "https://images.unsplash.com/photo-1592417817098-8f3d6910985b?w=600&auto=format&fit=crop&q=80"
+      }
+    };
+
+    function loadSample(key) {
+      const data = samples[key];
+      document.getElementById('scanner-img').src = data.img;
+      document.getElementById('disease-name').innerText = data.name;
+      document.getElementById('disease-crop').innerText = data.crop;
+      document.getElementById('disease-confidence').innerText = data.conf;
+      document.getElementById('chem-treatment').innerText = data.chem;
+      document.getElementById('org-treatment').innerText = data.org;
+    }
+
+    // Toggle Solenoid Valves
+    function toggleValve(btn) {
+      if (btn.innerText.includes('Close')) {
+        btn.innerText = 'Start Valve';
+        btn.className = 'w-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 py-2 rounded-lg text-xs font-semibold transition';
+      } else {
+        btn.innerText = 'Close Valve Manually';
+        btn.className = 'w-full bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/30 py-2 rounded-lg text-xs font-semibold transition';
+      }
+    }
+
+    // Chatbot Interaction
+    function askPrompt(question) {
+      document.getElementById('copilot-input').value = question;
+      sendChatMessage();
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('copilot-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const stream = document.getElementById('chat-stream');
+      
+      // User message
+      const userBubble = document.createElement('div');
+      userBubble.className = "flex items-start justify-end space-x-2";
+      userBubble.innerHTML = `
+        <div class="bg-emerald-600 rounded-2xl rounded-tr-none p-3 max-w-lg text-xs text-white shadow">
+          ${text}
+        </div>
+      `;
+      stream.appendChild(userBubble);
+      input.value = "";
+      stream.scrollTop = stream.scrollHeight;
+
+      // Simulated AI Reply
+      setTimeout(() => {
+        let reply = "I have analyzed your farm telemetry. Applying targeted bio-fungicide or adjusting soil N-P-K will keep your crop within the optimal 94% health index.";
+        if (text.toLowerCase().includes("thrips")) {
+          reply = "మిరపలో తామర పురుగుల (Thrips) నివారణకు ఎకరాకు 20 పసుపు/నీలి రంగు జిగురు అట్టలు పెట్టండి. తీవ్రత ఎక్కువగా ఉంటే Diafenthiuron 50% WP @ 1.25 గ్రాములు లీటరు నీటికి కలిపి సాయంత్రం వేళ పిచికారీ చేయండి.";
+        } else if (text.toLowerCase().includes("paddy") || text.toLowerCase().includes("fertilizer")) {
+          reply = "వరి సాగులో 3 ఎకరాలకు: మొదటి దఫాగా 45 kg DAP మరియు 15 kg పొటాష్ ఆఖరి దుక్కిలో వేయాలి. నాటిన 20-25 రోజులకు 40 kg యూరియా + జింక్ వేయడం మంచిది.";
+        } else if (text.toLowerCase().includes("subsidy") || text.toLowerCase().includes("apmip")) {
+          reply = "APMIP పథకం కింద చిన్న/సన్నకారు రైతులకు డ్రిప్ మరియు స్ప్రింక్లర్లపై 90% వరకు రాయితీ లభిస్తుంది. మీ గ్రామ రైతు భరోసా కేంద్రం (RBK) వద్ద పట్టాదారు పాస్ బుక్ మరియు ఆధార్ కార్డుతో నమోదు చేసుకోండి.";
+        }
+
+        const aiBubble = document.createElement('div');
+        aiBubble.className = "flex items-start space-x-2";
+        aiBubble.innerHTML = `
+          <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">AI</div>
+          <div class="bg-slate-900 border border-slate-700/80 rounded-2xl rounded-tl-none p-3 max-w-lg text-xs text-slate-200">
+            ${reply}
+          </div>
+        `;
+        stream.appendChild(aiBubble);
+        stream.scrollTop = stream.scrollHeight;
+        lucide.createIcons();
+      }, 500);
+    }
+
+    // Allow Enter key to submit chat
+    document.getElementById('copilot-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendChatMessage();
+    });
+  </script>
+</body>
+</html>
